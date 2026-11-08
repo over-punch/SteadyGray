@@ -66,7 +66,6 @@ function patchCanvas() {
 /** Stub ResizeObserver (not available in happy-dom by default). */
 function patchResizeObserver() {
 	if (typeof ResizeObserver === 'undefined') {
-		// @ts-expect-error — global stub
 		global.ResizeObserver = class ResizeObserver {
 			private cb: ResizeObserverCallback
 			constructor(cb: ResizeObserverCallback) { this.cb = cb }
@@ -158,7 +157,6 @@ describe('GrayValueText', () => {
 
 	it('forwards aria-label', () => {
 		const { container } = render(
-			// @ts-expect-error — aria-label is valid HTML but not typed in GrayValueTextProps
 			<GrayValueText aria-label="my label">text</GrayValueText>,
 		)
 		// The label may not be forwarded (component doesn't spread unknown props),

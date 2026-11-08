@@ -1,27 +1,11 @@
 "use client"
 
-// Interactive gray value demo with cursor/gyro/ambient-light modes, drag-to-inspect circle, and live controls
+// Manual aesthetic experiment: compare original layout with bounded per-line correction.
 import { useState, useEffect, useDeferredValue, useRef, useCallback, useMemo } from "react"
 import { useMediaQuery, useClientValue } from "@/lib/clientValue"
 import { GrayValueText } from "@overpunch/steadygray"
 
-const SAMPLE = `The colour of a page — the compositor’s term for the aggregate grey of the text block — is determined by the ratio of ink to space across every line. A line with many narrow letters sits lighter than one with wide letters and generous spacing. Print compositors corrected this by hand, adjusting word spaces to equalise the grey. No web tool has automated this measurement. Gray Value uses Canvas to sample the actual ink pixels in each rendered line, then adjusts letter-spacing to bring every line to the same optical density. The adjustment is invisible when correct — all you notice is that the paragraph looks even.`
-
-const INSPECTOR_R = 96
-
-/** Map a lux value to a human-readable ambient light label */
-function luxLabel(lux: number): string {
-	if (lux < 100) return "Dark room"
-	if (lux < 1000) return "Indoor"
-	if (lux < 10000) return "Overcast"
-	if (lux < 30000) return "Outdoor"
-	return "Direct sun"
-}
-
-/** Derive calibrationFactor from lux: 0.5 (dark) → 5.0 (bright sun) */
-function luxToCalibration(lux: number): number {
-	return parseFloat((0.5 + (lux / 50000) * 4.5).toFixed(1))
-}
+const SAMPLE = `A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line, then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line. Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare the result at the intended reading size. These measurements describe raster output; they do not establish a preference or reading benefit.`
 
 /** Labelled range slider with value displayed below the track */
 function Slider({ label, value, min, max, step, onChange, fmt, dimmed, title, describedBy }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; fmt?: (v: number) => string; dimmed?: boolean; title?: string; describedBy?: string }) {
@@ -42,33 +26,6 @@ function Slider({ label, value, min, max, step, onChange, fmt, dimmed, title, de
 	)
 }
 
-/** Before/after toggle — left half = without effect, right half filled = with effect */
-function BeforeAfterToggle({ active, onClick }: { active: boolean; onClick: () => void }) {
-	return (
-		<button
-			onClick={onClick}
-			aria-label={active ? 'Comparison active — hide' : 'Toggle before/after comparison'}
-			aria-pressed={active}
-			title={active ? 'Hide comparison' : 'Compare without effect'}
-			style={{
-				position: 'absolute', bottom: 0, right: 0,
-				width: 32, height: 32, borderRadius: '50%',
-				border: '1px solid currentColor',
-				opacity: active ? 0.8 : 0.25,
-				background: 'transparent',
-				display: 'flex', alignItems: 'center', justifyContent: 'center',
-				cursor: 'pointer', transition: 'opacity 0.15s ease',
-			}}
-		>
-			<svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
-				<rect aria-hidden="true" x="0.5" y="0.5" width="13" height="9" rx="1" stroke="currentColor" strokeWidth="1"/>
-				<line aria-hidden="true" x1="7" y1="0.5" x2="7" y2="9.5" stroke="currentColor" strokeWidth="1"/>
-				<rect aria-hidden="true" x="8" y="1.5" width="5" height="7" fill="currentColor"/>
-			</svg>
-		</button>
-	)
-}
-
 /** Cursor icon SVG */
 function CursorIcon() {
 	return (
@@ -86,23 +43,6 @@ function GyroIcon() {
 			<circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none" />
 			<path d="M7 1.5 A5.5 5.5 0 0 1 12.5 7" strokeWidth="1.4" />
 			<path d="M11.5 5.5 L12.5 7 L13.8 6" strokeWidth="1.2" />
-		</svg>
-	)
-}
-
-/** Sun icon SVG — for ambient light mode */
-function SunIcon() {
-	return (
-		<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
-			<circle cx="7" cy="7" r="2.5" />
-			<line x1="7" y1="0.5" x2="7" y2="2.5" />
-			<line x1="7" y1="11.5" x2="7" y2="13.5" />
-			<line x1="0.5" y1="7" x2="2.5" y2="7" />
-			<line x1="11.5" y1="7" x2="13.5" y2="7" />
-			<line x1="2.4" y1="2.4" x2="3.8" y2="3.8" />
-			<line x1="10.2" y1="10.2" x2="11.6" y2="11.6" />
-			<line x1="11.6" y1="2.4" x2="10.2" y2="3.8" />
-			<line x1="3.8" y1="10.2" x2="2.4" y2="11.6" />
 		</svg>
 	)
 }
@@ -137,15 +77,11 @@ export default function Demo() {
 	const [maxAdjustment, setMaxAdjustment] = useState(0.05)
 	const [calibrationFactor, setCalibrationFactor] = useState(2.0)
 	const [method, setMethod] = useState<Method>('letter-spacing')
-	const [beforeAfter, setComparing] = useState(false)
+	const [adjusted, setAdjusted] = useState(true)
 
 	// Interaction modes — mutually exclusive
 	const [cursorMode, setCursorMode] = useState(false)
 	const [gyroMode, setGyroMode] = useState(false)
-	const [ambientMode, setAmbientMode] = useState(false)
-
-	// Lux value for ambient light simulation (0–50000, default 500)
-	const [lux, setLux] = useState(500)
 
 	// Gyro-driven maxAdjustment — kept separate from slider state so slider value props
 	// never change during gyro mode (preventing mobile scroll-to-input on orientation update)
@@ -157,38 +93,13 @@ export default function Demo() {
 	const hasOrientation = useClientValue(() => 'DeviceOrientationEvent' in window, false)
 	const showGyro = isTouch && hasOrientation
 
-	// Blur circle position as fraction of container (0–1)
-	const [circlePos, setCirclePos] = useState({ x: 0.5, y: 0.5 })
-	const [hasDragged, setHasDragged] = useState(false)
-	const dragging = useRef(false)
 	const containerRef = useRef<HTMLDivElement>(null)
-
-	const handleCirclePointerDown = useCallback((e: React.PointerEvent) => {
-		e.currentTarget.setPointerCapture(e.pointerId)
-		dragging.current = true
-	}, [])
-	const handleCirclePointerMove = useCallback((e: React.PointerEvent) => {
-		if (!dragging.current || !containerRef.current) return
-		if (!hasDragged) setHasDragged(true)
-		const rect = containerRef.current.getBoundingClientRect()
-		setCirclePos({
-			x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
-			y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
-		})
-	}, [hasDragged])
-	const handleCirclePointerUp = useCallback(() => { dragging.current = false }, [])
-
-	// Effective calibrationFactor: ambient-driven when ambientMode is active, slider-driven otherwise
-	const effectiveCalibration = useMemo(
-		() => ambientMode ? luxToCalibration(lux) : calibrationFactor,
-		[ambientMode, lux, calibrationFactor]
-	)
 
 	// Effective maxAdjustment: gyro-driven when gyroMode is active, slider-driven otherwise
 	const effectiveMax = gyroMode ? gyroMaxAdjustment : maxAdjustment
 
 	const dMax = useDeferredValue(effectiveMax)
-	const dCal = useDeferredValue(effectiveCalibration)
+	const dCal = useDeferredValue(calibrationFactor)
 	const dMethod = useDeferredValue(method)
 
 	// Cursor mode — Y controls maxAdjustment relative to the demo container (not window height)
@@ -246,26 +157,26 @@ export default function Demo() {
 
 	// Change method and reset max/calibration to per-method defaults
 	const changeMethod = useCallback((m: Method) => {
+		setCursorMode(false)
+		setGyroMode(false)
 		setMethod(m)
 		setMaxAdjustment(METHOD_DEFAULTS[m].max)
 		setCalibrationFactor(METHOD_DEFAULTS[m].cal)
 	}, [])
 
-	// Toggle cursor mode — turns off gyro and ambient if active
+	// Optional manual control — cursor position changes the spacing limit.
 	const toggleCursor = useCallback(() => {
 		setGyroMode(false)
-		setAmbientMode(false)
 		setCursorMode(v => !v)
 	}, [])
 
-	// Toggle gyro mode — requests iOS permission if needed, turns off cursor and ambient if active
+	// Optional manual tilt control — no physiological or display calibration.
 	const toggleGyro = useCallback(async () => {
 		if (gyroMode) {
 			setGyroMode(false)
 			return
 		}
 		setCursorMode(false)
-		setAmbientMode(false)
 		const DOE = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
 			requestPermission?: () => Promise<PermissionState>
 		}
@@ -288,13 +199,6 @@ export default function Demo() {
 		}
 	}, [gyroMode])
 
-	// Toggle ambient mode — turns off cursor and gyro if active
-	const toggleAmbient = useCallback(() => {
-		setCursorMode(false)
-		setGyroMode(false)
-		setAmbientMode(v => !v)
-	}, [])
-
 	// In font-weight mode, use font-weight (not fontVariationSettings) so per-line
 	// weight adjustments on child spans are not overridden by an inherited "wght" axis.
 	const sampleStyle = useMemo<React.CSSProperties>(() => method === 'font-weight'
@@ -314,19 +218,18 @@ export default function Demo() {
 
 	// Memoised method button titles to avoid recreation on every render
 	const METHOD_TITLES = useMemo<Record<Method, string>>(() => ({
-		'letter-spacing': 'Equalise line colour by nudging the space between individual characters — works with any font',
-		'word-spacing':   'Equalise line colour by nudging the space between words — subtler than letter-spacing on ragged lines',
-		'font-weight':    'Equalise line colour by varying font weight per line — requires a variable font with a wght axis',
-		'font-width':     'Equalise line colour by varying the condensed-to-extended width of each line — requires a variable font with a wdth axis',
+		'letter-spacing': 'Explore line texture by nudging the space between individual characters — works with any font',
+		'word-spacing':   'Explore line texture by nudging the space between words',
+		'font-weight':    'Explore line texture by varying font weight per line — requires a variable font with a wght axis',
+		'font-width':     'Explore line texture by varying the condensed-to-extended width of each line — requires a variable font with a wdth axis',
 	}), [])
 
 	return (
-		<div className="w-full">
+		<div className="w-full" data-steadygray-demo>
 			{/* Screen reader live region — announces mode changes */}
 			<div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
 				{cursorMode ? 'Cursor mode active. Move cursor up or down to adjust max correction. Press Escape to exit.' :
-				 gyroMode   ? 'Gyro mode active. Tilt device front and back to adjust max correction.' :
-				 ambientMode ? 'Ambient mode active. Use the lux slider to simulate lighting conditions.' : ''}
+				 gyroMode ? 'Manual tilt control active. Tilt device to adjust the spacing limit.' : ''}
 			</div>
 
 			<div className="grid grid-cols-2 gap-6 mb-6">
@@ -348,15 +251,8 @@ export default function Demo() {
 					step={CAL_CFG[method].step}
 					onChange={setCalibrationFactor}
 					fmt={v => v.toFixed(CAL_CFG[method].decimals)}
-					dimmed={ambientMode}
-					describedBy={ambientMode ? 'sensitivity-ambient-note' : undefined}
 					title="Controls how aggressively pixel-density differences between lines are interpreted — higher values cause steadyGray to treat lighter lines as more unequal and apply stronger corrections"
 				/>
-				{ambientMode && (
-					<span id="sensitivity-ambient-note" className="sr-only">
-						Sensitivity is controlled automatically by the ambient light slider in ambient mode.
-					</span>
-				)}
 			</div>
 			<div role="radiogroup" aria-label="Adjustment method" className="flex flex-wrap items-center gap-3 mb-4">
 				<span className="text-xs uppercase tracking-[0.18em] font-medium text-muted" aria-hidden="true">Method</span>
@@ -373,7 +269,7 @@ export default function Demo() {
 				))}
 
 				{/* Cursor mode — desktop/hover-capable devices only */}
-				{showCursor && (
+				{showCursor && (method === 'letter-spacing' || method === 'word-spacing') && (
 					<button
 						onClick={toggleCursor}
 						aria-pressed={cursorMode}
@@ -391,7 +287,7 @@ export default function Demo() {
 				)}
 
 				{/* Gyro mode — touch devices with DeviceOrientationEvent */}
-				{showGyro && (
+				{showGyro && (method === 'letter-spacing' || method === 'word-spacing') && (
 					<button
 						onClick={toggleGyro}
 						aria-pressed={gyroMode}
@@ -408,128 +304,35 @@ export default function Demo() {
 					</button>
 				)}
 
-				{/* Ambient light mode — always shown */}
-				<button
-					onClick={toggleAmbient}
-					aria-pressed={ambientMode}
-					title="Simulate ambient light conditions affecting perceived contrast"
-					className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border transition-all"
-					style={{
-						borderColor: 'currentColor',
-						opacity: ambientMode ? 1 : 0.5,
-						background: ambientMode ? 'var(--btn-bg)' : 'transparent',
-						marginLeft: showCursor || showGyro ? undefined : 'auto',
-					}}
-				>
-					<SunIcon />
-					<span>Ambient</span>
-				</button>
 			</div>
 
-			{/* Lux slider — visible only in ambient mode; finer step at lower values */}
-			{ambientMode && (
-				<div className="mb-6">
-					<Slider
-						label="Ambient light (lux)"
-						value={lux}
-						min={0}
-						max={50000}
-						step={lux < 500 ? 10 : 100}
-						onChange={setLux}
-						fmt={v => `${v.toLocaleString()} lx — ${luxLabel(v)}  →  sensitivity ${luxToCalibration(v).toFixed(1)}`}
-						title="Simulates the brightness of the surrounding environment — brighter conditions bleed background into type and require a higher sensitivity to maintain even typographic colour"
-					/>
+			<div className="flex flex-wrap items-center gap-3 mb-4" aria-label="Paragraph comparison">
+				<button type="button" aria-pressed={!adjusted} aria-controls="steadygray-preview" style={{ background: !adjusted ? 'var(--btn-bg)' : 'transparent' }} onClick={() => setAdjusted(false)} className="text-sm px-4 py-2 rounded-full border">Before</button>
+				<button type="button" aria-pressed={adjusted} aria-controls="steadygray-preview" style={{ background: adjusted ? 'var(--btn-bg)' : 'transparent' }} onClick={() => setAdjusted(true)} className="text-sm px-4 py-2 rounded-full border">After</button>
+				<button type="button" className="text-sm underline ml-auto" onClick={() => {
+					changeMethod('letter-spacing')
+					setGyroMaxAdjustment(0.05)
+					setAdjusted(true)
+				}}>Reset defaults</button>
+			</div>
+			<p className="text-xs text-muted mb-4">Choose Before and After to compare at the same width. After applies the selected settings; some lines may receive no correction. Reset restores letter-spacing, ±0.05 em and sensitivity 2.</p>
+			<div ref={containerRef} data-steadygray-comparison>
+				<p id="comparison-state" role="status" className="text-xs uppercase tracking-wide mb-3">
+					{adjusted ? 'After — bounded correction' : 'Before — original layout'}
+				</p>
+				<div id="steadygray-preview" className="overflow-x-auto pb-2" tabIndex={0} role="region" aria-label="Paragraph preview" aria-describedby="comparison-state">
+					<GrayValueText active={adjusted} maxAdjustment={dMax} calibrationFactor={dCal} method={dMethod} style={sampleStyle} data-steadygray-sample>
+						{SAMPLE}
+					</GrayValueText>
 				</div>
-			)}
-
-			{/* Inspector wrapper — draggable blur circle; compare overlay and button sit inside */}
-			<div ref={containerRef} className="relative pb-8" style={{ marginTop: ambientMode ? 0 : undefined }}>
-				<GrayValueText maxAdjustment={dMax} calibrationFactor={dCal} method={dMethod} style={sampleStyle}>
-					{SAMPLE}
-				</GrayValueText>
-				{beforeAfter && (
-					<p aria-hidden style={{ ...sampleStyle, position: 'absolute', top: 0, left: 0, width: '100%', margin: 0, opacity: 0.25, pointerEvents: 'none' }}>{SAMPLE}</p>
-				)}
-				{/* Inspector circle — only rendered when beforeAfter comparison is active */}
-				{beforeAfter && (
-					<>
-						<div
-							role="application"
-							aria-label="Inspector lens — drag to compare adjusted and unadjusted rendering"
-							tabIndex={0}
-							title="Drag this lens across the paragraph to compare adjusted and unadjusted rendering side by side through a blurred viewport"
-							onPointerDown={handleCirclePointerDown}
-							onPointerMove={handleCirclePointerMove}
-							onPointerUp={handleCirclePointerUp}
-							onKeyDown={e => {
-								const step = 0.05
-								if (e.key === 'ArrowLeft')  setCirclePos(p => ({ ...p, x: Math.max(0, p.x - step) }))
-								if (e.key === 'ArrowRight') setCirclePos(p => ({ ...p, x: Math.min(1, p.x + step) }))
-								if (e.key === 'ArrowUp')    setCirclePos(p => ({ ...p, y: Math.max(0, p.y - step) }))
-								if (e.key === 'ArrowDown')  setCirclePos(p => ({ ...p, y: Math.min(1, p.y + step) }))
-							}}
-							style={{
-								position: 'absolute',
-								left: `${circlePos.x * 100}%`,
-								top: `${circlePos.y * 100}%`,
-								transform: 'translate(-50%, -50%)',
-								width: INSPECTOR_R * 2,
-								height: INSPECTOR_R * 2,
-								borderRadius: '50%',
-								backdropFilter: 'blur(7px)',
-								WebkitBackdropFilter: 'blur(7px)',
-								border: '1px solid var(--panel)',
-								boxShadow: '0 0 0 1px var(--panel)',
-								cursor: 'grab',
-								touchAction: 'none',
-							}}
-						/>
-						{!hasDragged && (
-							<p
-								aria-hidden
-								style={{
-									position: 'absolute',
-									left: `${circlePos.x * 100}%`,
-									top: `${circlePos.y * 100}%`,
-									transform: 'translate(-50%, 20px)',
-									fontSize: 11,
-									opacity: 0.4,
-									pointerEvents: 'none',
-									whiteSpace: 'nowrap',
-									margin: 0,
-								}}
-							>
-								drag to inspect
-							</p>
-						)}
-					</>
-				)}
-				<BeforeAfterToggle active={beforeAfter} onClick={() => setComparing(v => !v)} />
 			</div>
-
-			{/* Caption — uses non-deferred method so it reflects the click immediately */}
-			<div className="flex items-center gap-3 mt-8">
-				{ambientMode ? (
-					<p className="text-xs text-muted italic" style={{ lineHeight: "1.8" }}>
-						Ambient light simulation for smart glasses: at {lux.toLocaleString()} lx ({luxLabel(lux)}), high ambient light bleeds background into text, requiring a sensitivity of {luxToCalibration(lux).toFixed(1)} to maintain even optical density.
-					</p>
-				) : cursorMode ? (
-					<p className="text-xs text-muted italic" style={{ lineHeight: "1.8" }}>
-						Move cursor up/down to adjust max adjustment. Press Esc to exit.
-					</p>
-				) : gyroMode ? (
-					<p className="text-xs text-muted italic" style={{ lineHeight: "1.8" }}>
-						Tilt front/back to adjust max adjustment.
-					</p>
-				) : (
-					<p className="text-xs text-muted italic" style={{ lineHeight: "1.8" }}>
-						{method === 'font-weight' || method === 'font-width'
-							? `Each line is measured by pixel density and adjusted by ±${effectiveMax.toFixed(MAX_ADJ_CFG[method].decimals)} ${MAX_ADJ_CFG[method].unit} via ${method}. Requires a variable font with a ${method === 'font-weight' ? 'wght' : 'wdth'} axis for continuous adjustment.`
-							: `Each line is measured by pixel density and adjusted by ±${effectiveMax.toFixed(3)} em via ${method}. E-ink displays and automotive HUDs benefit most — on e-ink, ambient light determines perceived contrast directly; on a windshield HUD, glare can wash out undifferentiated paragraphs entirely.`
-						}
-					</p>
-				)}
-			</div>
+			<p className="text-xs text-muted mt-6" style={{ lineHeight: '1.8' }}>
+				Aesthetic experiment: an off-screen raster estimate drives one bounded correction pass. It does not measure perception or establish a reading benefit. Spacing can change line width and rhythm; scroll the preview horizontally if a corrected line overflows.
+			</p>
+			<p className="text-xs text-muted mt-3">
+				{cursorMode ? 'Manual control: move the cursor up/down to change the spacing limit. Press Esc to exit.' : gyroMode ? 'Manual control: tilt your device to change the spacing limit.' : `Selected limit: ±${effectiveMax.toFixed(MAX_ADJ_CFG[method].decimals)} ${MAX_ADJ_CFG[method].unit} via ${method}.`}
+				{method === 'font-weight' || method === 'font-width' ? ` Continuous adjustment requires a variable font with a ${method === 'font-weight' ? 'wght' : 'wdth'} axis.` : ''}
+			</p>
 		</div>
 	)
 }

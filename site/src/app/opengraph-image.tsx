@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export const alt = 'steadyGray — Optical density equalisation for paragraphs'
+export const alt = 'steadyGray — A paragraph-texture experiment'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -16,14 +16,14 @@ export default async function Image() {
 				{/* Label */}
 				<span style={{ fontSize: 13, letterSpacing: '0.18em', color: '#5b464d', textTransform: 'uppercase' }}>steadyGray</span>
 
-				{/* Even-colour bar preview + headline */}
+				{/* Decorative paragraph motif; not a measurement chart */}
 				<div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
 					<div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 48 }}>
 						{[1, 1, 1, 1, 0.7].map((scale, i) => (
 							<div key={i} style={{ width: `${scale * 540}px`, height: 3, background: i < 4 ? '#5b464d' : '#928186', borderRadius: 2 }} />
 						))}
 					</div>
-					<div style={{ fontSize: 76, color: '#391724', lineHeight: 1.06, fontWeight: 300 }}>Even colour,</div>
+					<div style={{ fontSize: 76, color: '#391724', lineHeight: 1.06, fontWeight: 300 }}>Explore texture,</div>
 					<div style={{ fontSize: 76, color: '#5b464d', lineHeight: 1.06, fontWeight: 300 }}>line by line.</div>
 				</div>
 

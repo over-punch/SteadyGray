@@ -1,0 +1,247 @@
+{
+  "date": "2026-11-07T07:52:41.454Z",
+  "site": "http://127.0.0.1:4319",
+  "browser": "149.0.7827.55",
+  "source": "Local build with unchanged real core; actual Before/After buttons. No simulation or video. Pair is unscaled PNGs joined with a 24-raster-pixel gutter; status captions are from the UI.",
+  "hashes": {
+    "steadyGray/src/core/adjust.ts": "08cba0da2b5810aef864f514d0533f55a6996f56d1e213a0101b67efb2512ce8",
+    "steadyGray/site/src/components/Demo.tsx": "bec1bfc0a9bec73cc0c068ac627d8f6c5c73ccdbf8bd330d1e6b8a10e46d5ede",
+    "steadyGray/site/src/app/page.tsx": "f356b64ee168e97cf90a84c96f07587afe379fa0ae0319e1b9558bffa8510474",
+    "steadyGray/site/public/fonts/Merriweather.woff2": "db6665d01e5ebd93fa3c6eff4ef3c71ed70f29cbd4b5df6136d5bddb3298187e"
+  },
+  "outputs": {
+    "before-real.png": {
+      "sha256": "5af734e07dfdf0d588c83ecce08dcb598d247a2f6de8f62d71963135820f0fc0",
+      "width": 684,
+      "height": 982
+    },
+    "after-real.png": {
+      "sha256": "d3037c48bd444fe8f876a0a2dbffebec6b393475d120fa127ca9d3ec42c38e0a",
+      "width": 684,
+      "height": 982
+    },
+    "hero-real.png": {
+      "sha256": "dc59135518b590d3917ac6febd9e8cd4d3a10cd73c445765b464d9f06b961ee5",
+      "width": 684,
+      "height": 1894
+    },
+    "before-after-real.png": {
+      "sha256": "2ca122d32331740d934f6364dac287643dac442239afd35475b5d62f8287e739",
+      "width": 1392,
+      "height": 982
+    }
+  },
+  "checks": [
+    {
+      "width": 390,
+      "dpr": 2,
+      "defaults": [
+        "0.05",
+        "2"
+      ],
+      "after": {
+        "text": "A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line, then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line. Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare the result at the intended reading size. These measurements describe raster output; they do not establish a preference or reading benefit.",
+        "width": 342,
+        "family": "Merriweather, serif",
+        "size": "18px",
+        "height": "32.4px",
+        "weight": "400",
+        "axes": "\"opsz\" 18, \"wdth\" 100, \"wght\" 300",
+        "lines": [
+          {
+            "text": "A paragraph’s texture depends on its",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " letterforms, spaces and line breaks.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " steadyGray estimates density for each",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " detected line, then applies a bounded",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " correction. This example lets you explore",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " that change while keeping the detected",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: 0.0127838em;"
+          },
+          {
+            "text": " words on each line. Some lines may",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: -0.013497em;"
+          },
+          {
+            "text": " receive no correction at the default",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: -0.0122169em;"
+          },
+          {
+            "text": " tolerance. Spacing changes can affect line",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " width and rhythm, so compare the result",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " at the intended reading size. These",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " measurements describe raster output;",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " they do not establish a preference or",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " reading benefit.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: 0.0187957em;"
+          }
+        ]
+      },
+      "nativeLines": [
+        "A paragraph’s texture depends on its",
+        "letterforms, spaces and line breaks.",
+        "steadyGray estimates density for each",
+        "detected line, then applies a bounded",
+        "correction. This example lets you explore",
+        "that change while keeping the detected",
+        "words on each line. Some lines may",
+        "receive no correction at the default",
+        "tolerance. Spacing changes can affect line",
+        "width and rhythm, so compare the result",
+        "at the intended reading size. These",
+        "measurements describe raster output;",
+        "they do not establish a preference or",
+        "reading benefit."
+      ],
+      "overflow": {
+        "page": false,
+        "preview": false
+      },
+      "errors": [],
+      "differentPngs": true
+    },
+    {
+      "width": 768,
+      "dpr": 2,
+      "defaults": [
+        "0.05",
+        "2"
+      ],
+      "after": {
+        "text": "A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line, then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line. Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare the result at the intended reading size. These measurements describe raster output; they do not establish a preference or reading benefit.",
+        "width": 672,
+        "family": "Merriweather, serif",
+        "size": "18px",
+        "height": "32.4px",
+        "weight": "400",
+        "axes": "\"opsz\" 18, \"wdth\" 100, \"wght\" 300",
+        "lines": [
+          {
+            "text": "A paragraph’s texture depends on its letterforms, spaces and line breaks.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " steadyGray estimates density for each detected line, then applies a bounded",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " correction. This example lets you explore that change while keeping the detected",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " words on each line. Some lines may receive no correction at the default tolerance.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: -0.0120887em;"
+          },
+          {
+            "text": " Spacing changes can affect line width and rhythm, so compare the result at the",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " intended reading size. These measurements describe raster output; they do not",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " establish a preference or reading benefit.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          }
+        ]
+      },
+      "nativeLines": [
+        "A paragraph’s texture depends on its letterforms, spaces and line breaks.",
+        "steadyGray estimates density for each detected line, then applies a bounded",
+        "correction. This example lets you explore that change while keeping the detected",
+        "words on each line. Some lines may receive no correction at the default tolerance.",
+        "Spacing changes can affect line width and rhythm, so compare the result at the",
+        "intended reading size. These measurements describe raster output; they do not",
+        "establish a preference or reading benefit."
+      ],
+      "overflow": {
+        "page": false,
+        "preview": false
+      },
+      "errors": [],
+      "differentPngs": true
+    },
+    {
+      "width": 1280,
+      "dpr": 2,
+      "defaults": [
+        "0.05",
+        "2"
+      ],
+      "after": {
+        "text": "A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line, then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line. Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare the result at the intended reading size. These measurements describe raster output; they do not establish a preference or reading benefit.",
+        "width": 1024,
+        "family": "Merriweather, serif",
+        "size": "18px",
+        "height": "32.4px",
+        "weight": "400",
+        "axes": "\"opsz\" 18, \"wdth\" 100, \"wght\" 300",
+        "lines": [
+          {
+            "text": "A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line,",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " the result at the intended reading size. These measurements describe raster output; they do not establish a preference or",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px;"
+          },
+          {
+            "text": " reading benefit.",
+            "style": "display: inline-block; white-space: nowrap; vertical-align: top; text-indent: 0px; letter-spacing: 0.0178312em;"
+          }
+        ]
+      },
+      "nativeLines": [
+        "A paragraph’s texture depends on its letterforms, spaces and line breaks. steadyGray estimates density for each detected line,",
+        "then applies a bounded correction. This example lets you explore that change while keeping the detected words on each line.",
+        "Some lines may receive no correction at the default tolerance. Spacing changes can affect line width and rhythm, so compare",
+        "the result at the intended reading size. These measurements describe raster output; they do not establish a preference or",
+        "reading benefit."
+      ],
+      "overflow": {
+        "page": false,
+        "preview": false
+      },
+      "errors": [],
+      "differentPngs": true
+    }
+  ]
+}

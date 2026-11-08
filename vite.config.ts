@@ -6,7 +6,7 @@ import dts from 'vite-plugin-dts'
 export default defineConfig({
 	plugins: [
 		react(),
-		dts({ include: ['src'], exclude: ['src/__tests__/**'], rollupTypes: true }),
+		dts({ include: ['src'], exclude: ['src/__tests__/**', 'src/framer/**'], rollupTypes: true }),
 	],
 	build: {
 		lib: {

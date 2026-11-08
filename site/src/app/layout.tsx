@@ -7,22 +7,22 @@ import SiteHeader from "../components/SiteHeader"
 const inter = localFont({ src: "../../public/fonts/inter-300.woff", variable: "--font-sans", weight: "300" })
 
 export const metadata: Metadata = {
-	title: "steadyGray — Optical density equalisation for paragraphs | Type Tools",
+	title: "steadyGray — A paragraph-texture experiment | Type Tools",
 	icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
-	description: "steadyGray measures the actual ink density of each paragraph line using Canvas pixel sampling, then adjusts letter-spacing to bring all lines to the same optical grey. Zero required dependencies.",
-	keywords: ["steadygray", "gray value", "optical density", "paragraph color", "letter spacing", "typography", "canvas pixel sampling", "typesetting", "readability", "TypeScript", "npm", "react"],
+	description: "Explore paragraph texture with off-screen raster-density estimates and bounded per-line spacing corrections. Results depend on text, font and settings; reading benefit has not been evaluated.",
+	keywords: ["steadygray", "gray value", "optical density", "paragraph color", "letter spacing", "typography", "canvas pixel sampling", "typesetting", "paragraph texture", "TypeScript", "npm", "react"],
 	openGraph: {
-		title: "steadyGray — Optical density equalisation for paragraphs",
-		description: "Equalize the visual grey of every paragraph line. Canvas pixel sampling, per-line letter-spacing correction. Zero required dependencies.",
+		title: "steadyGray — A paragraph-texture experiment",
+		description: "An aesthetic experiment using off-screen raster-density estimates and bounded per-line corrections. Reading benefit has not been evaluated.",
 		url: "https://steadygray.com",
 		siteName: "steadyGray",
 		type: "website",
-		images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "steadyGray — Optical density equalisation for paragraphs" }],
+		images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "steadyGray — A paragraph-texture experiment" }],
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "steadyGray — Optical density equalisation for paragraphs",
-		description: "Equalize the visual grey of every paragraph line. Canvas pixel sampling, per-line letter-spacing correction. Zero required dependencies.",
+		title: "steadyGray — A paragraph-texture experiment",
+		description: "An aesthetic experiment using off-screen raster-density estimates and bounded per-line corrections. Reading benefit has not been evaluated.",
 		site: "@liiift_studio",
 		creator: "@liiift_studio",
 	},
