@@ -4,7 +4,7 @@
 
 Compositors call it colour — the aggregate grey of a text block. Steady Gray estimates each line’s raster density off-screen and applies bounded spacing changes toward a shared target. An aesthetic experiment in paragraph texture: the result depends on the text, font and settings, and reading benefit has not been evaluated.
 
-![The real steadyGray demo showing its bounded correction at default settings](assets/hero-real.png)
+![The real steadyGray demo showing its bounded correction at default settings](https://raw.githubusercontent.com/over-punch/SteadyGray/main/assets/hero-real.png)
 
 **[steadygray.com](https://steadygray.com)** · [npm](https://www.npmjs.com/package/@overpunch/steadygray) · [GitHub](https://github.com/over-punch/SteadyGray)
 
@@ -120,9 +120,9 @@ const opts: GrayValueOptions = { targetDensity: 0.35, maxAdjustment: 0.05, lineP
 
 ## How it works
 
-![Real browser captures of Before and After at identical width and default letter-spacing settings](assets/before-after-real.png)
+![Real browser captures of Before and After at identical width and default letter-spacing settings](https://raw.githubusercontent.com/over-punch/SteadyGray/main/assets/before-after-real.png)
 
-*Two actual demo captures: Before restores the original layout; After runs the tool at `maxAdjustment: 0.05`, `calibrationFactor: 2` and the other public defaults. No density meters or convergence illustration are fabricated. Use the live Before / After buttons at the same width, then Reset defaults to return to the starting settings. See [asset provenance](assets/README.md) and the [capture script](../scripts/capture-steadygray-launch.mjs).*
+*Two actual demo captures: Before restores the original layout; After runs the tool at `maxAdjustment: 0.05`, `calibrationFactor: 2` and the other public defaults. No density meters or convergence illustration are fabricated. Use the live Before / After buttons at the same width, then Reset defaults to return to the starting settings. See [asset provenance](https://github.com/over-punch/SteadyGray/blob/main/assets/README.md).*
 
 Each detected line is redrawn to an off-screen Canvas using computed font style, size, weight and family. The Canvas is sized to the text’s own measured width and line height, not the full column. Pixels below a fixed RGB threshold are counted as ink in dark-on-light mode; the polarity is reversed for light-on-dark contexts. This is a synthetic raster estimate, not a screenshot of the DOM: inline styling, variable-font axes and author spacing can differ from the redraw.
 
